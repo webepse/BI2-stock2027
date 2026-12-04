@@ -135,7 +135,7 @@
         
     }else{
         // pas de formulaire envoyé
-        // redirection vers le formulaire
-        header("LOCATION:addProduct.php");
+        // redirection vers la page 404
+        header("Location: ../404.php");
         exit();
     }

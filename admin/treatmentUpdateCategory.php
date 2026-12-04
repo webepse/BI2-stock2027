@@ -84,7 +84,7 @@
         
     }else{
         // pas de formulaire envoyé
-        // redirection vers le formulaire
-        header("LOCATION:updateCategory.php?id=".$id);
+        // redirection vers la page 404
+        header("Location: ../404.php");
         exit();
     }
