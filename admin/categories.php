@@ -13,8 +13,10 @@
     if(isset($_GET['delete']) && is_numeric($_GET['delete'])){
         // $_GET['delete'] à comme valeur l'id de ce que l'utilisateur/administrateur veut supprimer
 
+        $idDel = $_GET['delete'];
+
         $verif = $bdd->prepare("SELECT * FROM categories WHERE id=?");
-        $verif->execute([$_GET['delete']]);
+        $verif->execute([$idDel]);
         $verifData = $verif->fetch();
 
         if(!$verifData){
@@ -22,13 +24,30 @@
             exit();
         }
 
+        /********** GESTION PRODUITS ASSOCIES ******** */
+        // supprimer les produits liés à cette catégorie
+        $products = $bdd->prepare("SELECT * FROM products WHERE category=?");
+        $products->execute([$idDel]);
+        $dataProds = $products->fetchAll(PDO::FETCH_ASSOC);
+        // supprimer les fichiers (cover)
+        foreach($dataProds as $prod){
+            if($prod['cover']){
+                unlink("../images/".$prod['cover']);
+            }
+        }
+
+        // supprimer les données dans la bdd
+        $deleteProds = $bdd->prepare("DELETE FROM products WHERE category=?");
+        $deleteProds->execute([$idDel]);
+        /********** FIN GESTION PRODUITS ******** */
+
         // la donnée à supprimer existe bien
         // supprimer la donnée
         $delete = $bdd->prepare("DELETE FROM categories WHERE id=?");
-        $delete->execute([$_GET['delete']]);
+        $delete->execute([$idDel]);
 
         // redirection avec message flash
-        header("Location: categories.php?deleteSuccess=".$_GET['delete']);
+        header("Location: categories.php?deleteSuccess=".$idDel);
         exit();
     }
 
