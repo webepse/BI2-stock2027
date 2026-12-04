@@ -35,6 +35,10 @@
             $error = 5;
         }
 
+        if(!is_numeric($_POST['categorie'])){
+            $error = 6;
+        }
+
         // comparaison ==
         // assignation = 
         if($error == 0){
@@ -43,8 +47,11 @@
             // gérer le fichier
             // vérifier si le fichier est bien là 
             // négation ! 
+            // var_dump($_POST);
+            // var_dump($_FILES);
+            // die();
             if(!isset($_FILES['image']) || $_FILES['image']['error'] !== 0){
-                header("Location: addProduct.php?error=6");
+                header("Location: addProduct.php?error=7");
                 exit();
             }
 
@@ -54,7 +61,7 @@
 
             // vérification la taille du fichier
             if($_FILES['image']['size'] > $tailleMax){
-                header("Location: addProduct.php?error=7");
+                header("Location: addProduct.php?error=8");
                 exit();
             }
 
@@ -72,19 +79,19 @@
 
             // fonction in_array permet de vérifier si un élément se trouve dans le tableau
             if(!in_array($extension, $extensionAutorisees)){
-                header("Location: addProduct.php?error=8");
+                header("Location: addProduct.php?error=9");
                 exit();
             }
 
             if(!in_array($_FILES['image']['type'], $mimesAutorises)){
-                header("Location: addProduct.php?error=9");
+                header("Location: addProduct.php?error=10");
                 exit();
             }
 
             // changer le nom du fichier
             $uniqNameSafe = bin2hex(random_bytes(16)).".".$extension;
 
-            // dosier de destination
+            // dossier de destination
             $dossier = "../images/";
 
             // déplacement du fichier
@@ -93,18 +100,22 @@
                 // connexion à la bdd
                 require "../config/connexion.php";
                 // préparation de la req SQL
-                $insert = $bdd->prepare("INSERT INTO categories(name,description) VALUES(:nom,:descri)");
+                $insert = $bdd->prepare("INSERT INTO products(name,date,description,category,introduction,cover) VALUES(:nom,:date,:descri,:cat,:intro,:cover)");
                 // execution de la req
                 $insert->execute([
                     ":nom" => $_POST['name'],
-                    ":descri" => $_POST['description']
+                    ":date" => $_POST['date'],
+                    ":descri" => $_POST['description'],
+                    ":cat" => $_POST['categorie'],
+                    ":intro" => $_POST['introduction'],
+                    ":cover" => $uniqNameSafe
                 ]);
 
                 // redirection vers la gestion de la catégorie avec une indication qu'il y a eu insertion (message flash)
                 header("Location: products.php?addSuccess=1");
                 exit();
             }else{
-                header("Location: addProduct.php?error=10");
+                header("Location: addProduct.php?error=11");
                 exit();
             }
 
