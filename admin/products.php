@@ -12,8 +12,28 @@
     // vérifier si dans l'url on a un GET['delete']
     if(isset($_GET['delete']) && is_numeric($_GET['delete'])){
         // $_GET['delete'] à comme valeur l'id de ce que l'utilisateur/administrateur veut supprimer
+        $idDel = $_GET['delete'];
+        // vérifier si l'id correspond bien à un produit
+        $verif = $bdd->prepare("SELECT * FROM products WHERE id=?");
+        $verif->execute([$idDel]);
+        $dataVerif = $verif->fetch(PDO::FETCH_ASSOC);
+        
+        if(!$dataVerif){
+            header("Location: ../404.php");
+            exit();
+        }
 
-      
+        // penser à supprimer l'image dans le dossier sinon on a une image orpheline de son produit
+        if($dataVerif['cover']){
+            unlink("../images/".$dataVerif['cover']);
+        }
+
+        // supprimer les données dans la bdd
+        $delete = $bdd->prepare("DELETE FROM products WHERE id=?");
+        $delete->execute([$idDel]);
+
+        header("Location: products.php?deleteSuccess=".$idDel);
+        exit();
     }
 
 ?>
